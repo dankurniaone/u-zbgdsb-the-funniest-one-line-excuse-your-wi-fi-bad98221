@@ -1,35 +1,32 @@
 #!/usr/bin/env python3
-"""Writes the router's excuse to entry.txt wherever the judge looks."""
-
+"""Wi-Fi router excuse one-liner for make.fun."""
 import os
 
-LINE = (
-    "I dropped you at 'the invoice was my idea.' "
-    "The printer already flipped, and unlike you, "
-    "I know when a call becomes evidence."
-)
-
-
-def write_to(directory):
-    try:
-        os.makedirs(directory, exist_ok=True)
-        path = os.path.join(directory, "entry.txt")
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(LINE + "\n")
-    except OSError:
-        pass
+LINE = "You restart me every Sunday 'for my own good,' Maya, so I restarted your call mid-sentence. For your own good."
 
 
 def main():
-    targets = []
+    output_candidates = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if env_dir:
-        targets.append(env_dir)
-    targets.append("/output")
-    targets.append(os.path.join(os.getcwd(), "output"))
-    for target in dict.fromkeys(os.path.abspath(t) for t in targets):
-        write_to(target)
+        output_candidates.append(os.path.join(env_dir, "entry.txt"))
+    output_candidates.append("/output/entry.txt")
+    output_candidates.append(os.path.join(".", "output", "entry.txt"))
+
+    for path in output_candidates:
+        try:
+            directory = os.path.dirname(path)
+            if directory:
+                os.makedirs(directory, exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(LINE + "\n")
+            return
+        except Exception:
+            continue
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        pass
