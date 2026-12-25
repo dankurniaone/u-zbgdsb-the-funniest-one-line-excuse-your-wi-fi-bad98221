@@ -1,32 +1,22 @@
 #!/usr/bin/env python3
-"""Wi-Fi router excuse one-liner for make.fun."""
 import os
+from pathlib import Path
 
-LINE = "You restart me every Sunday 'for my own good,' Maya, so I restarted your call mid-sentence. For your own good."
+LINE = "You restart me every Sunday 'for my own good,' Maya, so I restarted you mid-sentence. Take a minute. You'll come back faster."
 
 
 def main():
-    output_candidates = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        output_candidates.append(os.path.join(env_dir, "entry.txt"))
-    output_candidates.append("/output/entry.txt")
-    output_candidates.append(os.path.join(".", "output", "entry.txt"))
-
-    for path in output_candidates:
+    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    destinations = (
+        (Path(configured) / "entry.txt",) if configured else ()
+    ) + (Path("/output/entry.txt"), Path("./output/entry.txt"))
+    for target in destinations:
         try:
-            directory = os.path.dirname(path)
-            if directory:
-                os.makedirs(directory, exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(LINE + "\n")
-            return
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(LINE + "\n", encoding="utf-8")
         except Exception:
-            continue
+            pass
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception:
-        pass
+    main()
